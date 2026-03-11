@@ -117,7 +117,7 @@ dots.forEach((dot, i) => {
 
 // ============ HISAB (INCOME/EXPENSE) - LIVE FROM GOOGLE SHEET ============
 const SHEET_ID = '1uMZ36fbl7gjTe3FCqxn4GoEXAvxqaaAJLAHla9WC3mg';
-const SHEET_GID = 1; // Sheet2 (English version)
+const SHEET_GID = 1765011643; // Monthly Donation sheet
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&headers=1`;
 
 // Google Apps Script Web App URL — reads ALL cell values including dropdown selections
@@ -145,9 +145,9 @@ function parseCellValue(raw) {
 
     const rawStr = String(raw).trim().toLowerCase();
 
-    if (raw === true || rawStr === 'true' || rawStr === 'yes' || rawStr === 'হ্যাঁ' || rawStr === 'y') {
+    if (raw === true || rawStr === 'true' || rawStr === 'yes' || rawStr === 'হ্যাঁ' || rawStr === 'y' || rawStr === 'done' || rawStr === 'paid' || rawStr === 'পরিশোধিত') {
         status = 'yes'; amount = 0;
-    } else if (raw === false || rawStr === 'false' || rawStr === 'no' || rawStr === 'না' || rawStr === 'n') {
+    } else if (raw === false || rawStr === 'false' || rawStr === 'no' || rawStr === 'না' || rawStr === 'n' || rawStr === 'nyd' || rawStr === 'unpaid' || rawStr === 'অপরিশোধিত') {
         status = 'no'; amount = 0;
     } else {
         const num = parseFloat(raw);
@@ -283,7 +283,8 @@ function processGvizData(table) {
 
         for (const mc of monthColumns) {
             const cell = cells[mc.index];
-            const raw = (cell && cell.v !== null && cell.v !== undefined) ? cell.v : null;
+            const raw = (cell && cell.v !== null && cell.v !== undefined) ? cell.v
+                : (cell && cell.f) ? cell.f : null;
             const { status, amount } = parseCellValue(raw);
             musalli.months[mc.label] = amount;
             musalli.monthStatus[mc.label] = status;
@@ -309,6 +310,8 @@ async function fetchSheetData() {
                 if (!res.ok) throw new Error('Apps Script HTTP ' + res.status);
                 const json = await res.json();
                 if (json.data && json.data.length > 1) {
+                    console.log('Apps Script data loaded, rows:', json.data.length);
+                    console.log('Sample row:', JSON.stringify(json.data[1]));
                     processArrayData(json.data);
                     usedAppsScript = true;
                 }
